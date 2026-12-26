@@ -1,5 +1,6 @@
 package com.statistiloto.server.controller;
 
+import com.statistiloto.server.domain.NumberCategory;
 import com.statistiloto.server.dto.request.SaveNumbersRequest;
 import com.statistiloto.server.dto.response.SavedNumbersResponse;
 import com.statistiloto.server.service.SavedNumbersService;
@@ -29,6 +30,12 @@ public class UserNumbersController {
         String userSub = JwtUtils.requireUserSub(jwt);
         log.info("[getMyNumbers] START user={}", userSub);
         return savedNumbersService.getForUser(userSub);
+    }
+
+    /** The categories a set can be saved in, in display order. */
+    @GetMapping("/categories")
+    public NumberCategory[] getCategories() {
+        return NumberCategory.values();
     }
 
     @PostMapping

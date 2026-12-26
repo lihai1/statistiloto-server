@@ -26,6 +26,8 @@
 | FR-7 | The BFF SHALL expose `GET /api/user/numbers` to list all saved lottery numbers for the authenticated user, ordered by `created_at` descending. |
 | FR-8 | The BFF SHALL expose `POST /api/user/numbers` to save a new set of lottery numbers. The request accepts `category`, `numbers` (required), `willBe` (optional), `dateFrom` (optional), and `dateTo` (optional). The `user_sub` is taken from the JWT, not the request body. |
 | FR-8a | When processing `POST /api/user/numbers`, the BFF SHALL reject requests whose `numbers` list contains internal duplicates, and SHALL reject an exact duplicate (same `category`, sorted `numbers`, and sorted `willBe`) already saved by the same user, returning HTTP 400. |
+| FR-8b | The BFF SHALL be the single source of truth for saved-number categories (`user-generated`, `group-calculated`, `lucky`). It SHALL expose them, in display order and with Hebrew and English labels, at `GET /api/user/numbers/categories`, and SHALL reject `POST /api/user/numbers` with any other category, returning HTTP 400. |
+| FR-8c | The BFF SHALL reject `POST /api/user/numbers` when a value in `numbers` is outside 1-37 or a value in `willBe` (the strong number) is outside 1-7, returning HTTP 400 that names the field. |
 | FR-9 | The BFF SHALL expose `DELETE /api/user/numbers/{id}` to delete a saved numbers entry. The BFF SHALL verify that the entry belongs to the authenticated user before deleting; if the user does not own the entry, the BFF returns 403. |
 | FR-10 | The BFF SHALL ensure a `user_profile` row exists before inserting into `saved_numbers` to satisfy the foreign key constraint. |
 

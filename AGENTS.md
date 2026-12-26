@@ -39,6 +39,7 @@ Build config: `build.gradle.kts` lines 43-50. Orchestrator's `make proto-java` r
   - `SavedSimulationService` — CRUD for `app.saved_simulations`.
   - `UserProfileService` — auto-create/reactivate profile, archive window updates, soft-archive (`archiveUser`).
 - `repository/` — Spring Data JPA repos (`FeedbackRepository`, `SavedNumbersRepository`, `SavedSimulationRepository`, `UserProfileRepository`).
+- `domain/` — `NumberCategory`, the single source of truth for saved-number categories.
 - `entity/` — JPA entities (`Feedback`, `SavedNumbers`, `SavedSimulation`, `UserProfile`).
 - `dto/request/` — request DTOs with validation (`*Request`).
 - `dto/response/` — response DTOs as Java records (`*Response`).
@@ -53,7 +54,8 @@ Build config: `build.gradle.kts` lines 43-50. Orchestrator's `make proto-java` r
 | GET | `/api/me` | USER | returns sub, email, name, roles, archiveFrom, archiveTo |
 | GET | `/api/auth/verify` | public | Traefik ForwardAuth target |
 | GET | `/api/user/numbers` | USER | list own saved numbers |
-| POST | `/api/user/numbers` | USER | save numbers (auto-creates profile) |
+| GET | `/api/user/numbers/categories` | USER | allowed categories with labels, in display order |
+| POST | `/api/user/numbers` | USER | save numbers (auto-creates profile); unknown category, number outside 1-37 or strong outside 1-7 → 400 |
 | DELETE | `/api/user/numbers/{id}` | USER | ownership-checked delete |
 | POST | `/api/generate/form` | USER | → gRPC GenerateForm |
 | POST | `/api/generate/statistics` | USER | → gRPC GetStatistics |

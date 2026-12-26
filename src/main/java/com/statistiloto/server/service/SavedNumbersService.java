@@ -1,5 +1,6 @@
 package com.statistiloto.server.service;
 
+import com.statistiloto.server.domain.NumberCategory;
 import com.statistiloto.server.dto.request.SaveNumbersRequest;
 import com.statistiloto.server.dto.response.SavedNumbersResponse;
 import com.statistiloto.server.entity.SavedNumbers;
@@ -78,6 +79,8 @@ public class SavedNumbersService {
             throw new IllegalArgumentException("User subject cannot be null");
         }
         try {
+            // Validate: only the categories that clients can display
+            NumberCategory.requireKnown(req.category());
             // Validate: no internal duplicates within the numbers list
             validateInternalDuplicates(req.numbers());
             // Validate: reject exact-duplicate sets (same user, category, numbers, willBe)
