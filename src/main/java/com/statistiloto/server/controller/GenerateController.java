@@ -5,6 +5,7 @@ import com.statistiloto.server.dto.request.GenerateFormRequest;
 import com.statistiloto.server.dto.request.ScoreFormRequest;
 import com.statistiloto.server.dto.request.SimulateRequest;
 import com.statistiloto.server.dto.request.StatisticsRequest;
+import com.statistiloto.server.dto.response.LatestDrawResponse;
 import com.statistiloto.server.dto.response.LotteryResultResponse;
 import com.statistiloto.server.dto.response.ScoreFormResponse;
 import com.statistiloto.server.dto.response.SimulateResultResponse;
@@ -65,6 +66,12 @@ public class GenerateController {
         log.info("[scoreForm] START user={} formSize={} from={} to={}",
             JwtUtils.userSub(jwt), request.form().size(), request.from(), request.to());
         return lotteryClient.scoreForm(request, JwtUtils.bearer(jwt));
+    }
+
+    @GetMapping("/latest-draw")
+    public LatestDrawResponse getLatestDraw(@AuthenticationPrincipal Jwt jwt) {
+        log.info("[getLatestDraw] START user={}", JwtUtils.userSub(jwt));
+        return lotteryClient.getLatestDraw(JwtUtils.bearer(jwt));
     }
 
     @PostMapping("/simulate")

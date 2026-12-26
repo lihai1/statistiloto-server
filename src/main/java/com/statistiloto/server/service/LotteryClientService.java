@@ -4,6 +4,7 @@ import com.google.protobuf.Timestamp;
 import com.statistiloto.lottery.v1.AnalyzeRequest;
 import com.statistiloto.lottery.v1.DateWindow;
 import com.statistiloto.lottery.v1.GenerateFormRequest;
+import com.statistiloto.lottery.v1.GetLatestDrawRequest;
 import com.statistiloto.lottery.v1.GetStatisticsRequest;
 import com.statistiloto.lottery.v1.LotteryServiceGrpc;
 import com.statistiloto.lottery.v1.SimulateDrawResult;
@@ -17,6 +18,7 @@ import com.statistiloto.lottery.v1.Strength;
 import com.statistiloto.server.dto.request.StatisticsRequest;
 import com.statistiloto.server.dto.response.FrequencyEntryResponse;
 import com.statistiloto.server.dto.response.FrequencyGroupResponse;
+import com.statistiloto.server.dto.response.LatestDrawResponse;
 import com.statistiloto.server.dto.response.LotteryResultResponse;
 import com.statistiloto.server.dto.response.PairResponse;
 import com.statistiloto.server.dto.response.ScoreFormResponse;
@@ -31,6 +33,7 @@ import io.grpc.stub.MetadataUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
@@ -239,12 +242,27 @@ public class LotteryClientService {
         }
     }
 
+    /** The newest draw in the archive. Throws NOT_FOUND (→ 404) when there are no draws. */
+    public LatestDrawResponse getLatestDraw(String jwtToken) {
+        log.info("[getLatestDraw] START");
+        try {
+            var resp = authStub(jwtToken).getLatestDraw(GetLatestDrawRequest.getDefaultInstance());
+            log.info("[getLatestDraw] SUCCESS drawNumber={}", resp.getDrawNumber());
+            return new LatestDrawResponse(
+                resp.getDrawNumber(),
+                toLocalDate(resp.getDrawDate()),
+                toIntList(resp.getNumbersList()),
+                resp.getStrong());
+        } catch (RuntimeException e) {
+            log.error("[getLatestDraw] ERROR msg={}", e.getMessage(), e);
+            throw e;
+        }
+    }
+
     private SimulateDrawResultResponse toSimulateDrawResult(SimulateDrawResult d) {
         return new SimulateDrawResultResponse(
             d.getDrawNumber(),
-            d.hasDrawDate() ? LocalDate.ofInstant(
-                java.time.Instant.ofEpochSecond(d.getDrawDate().getSeconds(), d.getDrawDate().getNanos()),
-                java.time.ZoneOffset.UTC) : null,
+            d.hasDrawDate() ? toLocalDate(d.getDrawDate()) : null,
             toIntList(d.getWinningNumbersList()),
             d.getWinningStrong(),
             d.getTierHitsList().stream()
@@ -290,6 +308,10 @@ public class LotteryClientService {
             .setFrom(toTimestamp(from))
             .setTo(toTimestamp(to))
             .build();
+    }
+
+    private static LocalDate toLocalDate(Timestamp ts) {
+        return LocalDate.ofInstant(Instant.ofEpochSecond(ts.getSeconds(), ts.getNanos()), ZoneOffset.UTC);
     }
 
     private Timestamp toTimestamp(LocalDate date) {
