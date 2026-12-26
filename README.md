@@ -48,7 +48,7 @@ The Angular UI talks **only** to the BFF. The BFF:
 | POST | `/api/generate/analyze` | JWT | Analyze user-selected numbers against historical draws (proxied to Go via gRPC `Analyze`) |
 | GET | `/api/user/numbers` | JWT | List the authenticated user's saved lottery numbers |
 | GET | `/api/user/numbers/categories` | JWT | List the allowed categories, in display order, with Hebrew and English labels |
-| POST | `/api/user/numbers` | JWT | Save a new set of lottery numbers for the authenticated user. An unknown category returns 400 |
+| POST | `/api/user/numbers` | JWT | Save a new set of lottery numbers for the authenticated user. An unknown category, a number outside 1-37 or a strong number (`willBe`) outside 1-7 returns 400 |
 | DELETE | `/api/user/numbers/{id}` | JWT | Delete a saved numbers entry (ownership-checked) |
 | GET | `/api/me` | JWT | Return the authenticated user's profile (sub, email, name, roles, archiveFrom, archiveTo); auto-creates `user_profile` row on first login |
 | POST | `/api/agent/chat` | JWT | Proxy a chat request to the Python agent service (forwards JWT Bearer token) |
