@@ -46,6 +46,7 @@ The Angular UI talks **only** to the BFF. The BFF:
 | POST | `/api/generate/form` | JWT | Generate lottery number combinations (proxied to Go via gRPC `GenerateForm`) |
 | POST | `/api/generate/statistics` | JWT | Calculate frequent number pairs/groups (proxied to Go via gRPC `GetStatistics`) |
 | POST | `/api/generate/analyze` | JWT | Analyze user-selected numbers against historical draws (proxied to Go via gRPC `Analyze`) |
+| GET | `/api/generate/latest-draw` | JWT | The newest draw in the archive: number, date, numbers, strong number (proxied to Go via gRPC `GetLatestDraw`) |
 | GET | `/api/user/numbers` | JWT | List the authenticated user's saved lottery numbers |
 | GET | `/api/user/numbers/categories` | JWT | List the allowed categories, in display order, with Hebrew and English labels |
 | POST | `/api/user/numbers` | JWT | Save a new set of lottery numbers for the authenticated user. An unknown category, a number outside 1-37 or a strong number (`willBe`) outside 1-7 returns 400 |
@@ -328,6 +329,7 @@ The BFF connects to the Go `lottery-stats-server` via gRPC using a shared `Manag
 | `POST /api/generate/form` | `GenerateForm` | `GenerateFormRequest` | `GenerateFormResponse` (list of `NumberSet`) |
 | `POST /api/generate/statistics` | `GetStatistics` | `GetStatisticsRequest` | `GetStatisticsResponse` (list of `Pair` + `total_draws_in_range`) |
 | `POST /api/generate/analyze` | `Analyze` | `AnalyzeRequest` | `AnalyzeResponse` (list of `FrequencyGroup` + `archive_size`) |
+| `GET /api/generate/latest-draw` | `GetLatestDraw` | `GetLatestDrawRequest` | `GetLatestDrawResponse` |
 
 gRPC errors are mapped to HTTP status codes by `GlobalExceptionHandler` (e.g., `INVALID_ARGUMENT` → 400, `NOT_FOUND` → 404, `UNAVAILABLE` → 503).
 
